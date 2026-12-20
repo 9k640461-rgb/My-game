@@ -3,44 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Shop Bot</title>
+    <title>Rub Clicker</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: #1c1c1e;
-            color: #ffffff;
+            background-color: #0e0e0e; /* Темный фон */
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             margin: 0;
-            padding: 10px;
-        }
-        #shop-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-        .item-card {
-            background: #2c2c30;
-            border-radius: 12px;
-            padding: 15px;
-            text-align: center;
+            padding: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
+            min-height: 100vh;
+            user-select: none; /* Запрет выделения текста */
         }
+
+        .header {
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            background-color: #1c1c1e;
+            border-bottom: 1px solid #333;
+            box-sizing: border-box;
+        }
+
+        .balance-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .balance {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4cd964; /* Зеленый цвет денег */
+        }
+
+        .clicker-area {
+            margin-top: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #click-btn {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffcc00, #ff9900);
+            border: 4px solid #fff;
+            box-shadow: 0 0 20px rgba(255, 200, 0, 0.5);
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            transition: transform 0.15s;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #click-btn:active {
+            transform: scale(0.95);
+        }
+
+        .shop-title {
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            width: 90%;
+            padding-left: 10px;
+            border-left: 4px solid #ff9900;
+        }
+
+        .shop-container {
+            width: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: 1fr; /* Одна колонка, чтобы все было ровно */
+            gap: 15px;
+        }
+
+        .item-card {
+            background-color: #1c1c1e;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: row; /* Картинка слева, текст справа */
+            align-items: center;
+            border: 1px solid #333;
+            height: 100px;
+            box-sizing: border-box;
+        }
+
         .item-img {
-            font-size: 40px;
-            margin-bottom: 10px;
+            font-size: 32px;
+            margin-right: 15px;
         }
+
+        .item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
         .item-name {
             font-weight: 600;
-            margin-bottom: 8px;
+            margin-bottom: 5px;
         }
+
         .item-price {
             color: #ffd700;
-            margin-bottom: 12px;
             font-weight: bold;
         }
+
         .buy-btn {
             background: #007bff;
             color: white;
@@ -48,33 +129,14 @@
             padding: 8px 16px;
             border-radius: 8px;
             cursor: pointer;
-            width: 100%;
+            margin-left: 15px;
+            white-space: nowrap;
         }
+
         .buy-btn:active {
             transform: scale(0.98);
         }
-        #balance-display {
-            font-size: 24px;
-            font-weight: bold;
-            color: #ffd700;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-        #click-btn {
-            width: 100%;
-            padding: 20px;
-            font-size: 20px;
-            background: #007bff;
-            color: white;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            margin-bottom: 20px;
-        }
-        #click-btn:active {
-            transform: scale(0.98);
-        }
-        /* Toast notification */
+
         #toast {
             visibility: hidden;
             min-width: 250px;
@@ -91,6 +153,7 @@
             opacity: 0;
             transition: opacity 0.3s;
         }
+
         #toast.show {
             visibility: visible;
             opacity: 1;
@@ -99,11 +162,22 @@
 </head>
 <body>
 
-    <div id="balance-display">Баланс: 0 🪙</div>
-    
-    <button id="click-btn">Клик (получить монету)</button>
+    <div class="header">
+        <div class="balance-container">
+            <span>Баланс:</span>
+            <div class="balance" id="balance-display">0 ₽</div>
+        </div>
+    </div>
 
-    <div id="shop-list"></div>
+    <div class="clicker-area">
+        <button id="click-btn">Клик</button>
+    </div>
+
+    <div class="shop-title">Магазин</div>
+
+    <div class="shop-container" id="shop-list">
+        <!-- Карточки товаров будут здесь -->
+    </div>
 
     <div id="toast"></div>
 
@@ -128,11 +202,6 @@
             { id: 3, name: 'Свиток телепорта', price: 50, icon: '📜' }
         ];
 
-        // --- Логика со скриншотов ---
-
-        // Звук клика (опционально, простой звук)
-        // Можно добавить реальные аудиофайлы позже
-
         // Обработка клика
         clickBtn.addEventListener('click', () => {
             balance += 1; // +1 монета за клик
@@ -143,7 +212,7 @@
                 tg.HapticFeedback.impactOccurred('light');
             }
 
-            // Анимация кнопки
+            // Анимация кнопки (масштабирование)
             clickBtn.style.transform = "scale(0.95)";
             setTimeout(() => clickBtn.style.transform = "scale(1)", 100);
         });
@@ -158,8 +227,10 @@
 
                 card.innerHTML = `
                     <div class="item-img">\${product.icon}</div>
-                    <div class="item-name">\${product.name}</div>
-                    <div class="item-price">\${product.price} 🪙</div>
+                    <div class="item-info">
+                        <div class="item-name">\${product.name}</div>
+                        <div class="item-price">\${product.price} ₽</div>
+                    </div>
                     <button class="buy-btn" onclick="buyItem(${product.id}, ${product.price})">Купить</button>
                 `;
 
@@ -177,7 +248,7 @@
                     tg.HapticFeedback.notificationOccurred('success');
                 }
             } else {
-                showToast("Недостаточно монет!");
+                showToast("Недостаточно денег!");
                 if (tg.HapticFeedback) {
                     tg.HapticFeedback.notificationOccurred('error');
                 }
@@ -187,14 +258,14 @@
         // Обновление интерфейса
         function updateBalanceDisplay() {
             if (balanceDisplay) {
-                balanceDisplay.innerText = `Баланс: \${balance} 🪙`;
+                balanceDisplay.innerText = `\${balance} ₽`;
             }
         }
 
         function saveAndRender() {
             localStorage.setItem('myBalance', balance);
             updateBalanceDisplay();
-            renderShop(); // Перерисовываем магазин, чтобы обновить кнопки/цены при необходимости
+            renderShop();
         }
 
         // Уведомления
@@ -207,13 +278,11 @@
 
         // Инициализация
         renderShop();
+        updateBalanceDisplay();
 
         // Настройка цветов под тему телеграма
         tg.setHeaderColor('#1c1c1e');
-        tg.setBackgroundColor('#1c1c1e');
-
-        // Первоначальное отображение баланса
-        updateBalanceDisplay();
+        tg.setBackgroundColor('#0e0e0e');
     </script>
 </body>
 </html>
