@@ -3,286 +3,483 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Rub Clicker</title>
+    <title>Crypto Clicker</title>
+    <!-- Подключаем Telegram WebApp -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        :root {
+            --bg-color: #000000;
+            --card-bg: #1c1c1e;
+            --text-color: #ffffff;
+            --accent-color: #f3ba2f; /* Золотой цвет как в хомяке */
+            --btn-blue: #2486c9;
+            --energy-bar: #e0a859;
+        }
+
         body {
-            background-color: #0e0e0e; /* Темный фон */
-            color: white;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             margin: 0;
             padding: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-height: 100vh;
-            user-select: none; /* Запрет выделения текста */
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
+        /* Верхняя панель */
         .header {
             width: 100%;
-            padding: 20px;
-            text-align: center;
-            background-color: #1c1c1e;
-            border-bottom: 1px solid #333;
+            padding: 15px;
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(180deg, rgba(28,28,30,1) 0%, rgba(28,28,30,0) 100%);
             box-sizing: border-box;
+            z-index: 10;
         }
 
-        .balance-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
+        .stat-box {
+            text-align: center;
         }
 
-        .balance {
-            font-size: 28px;
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .stat-value {
+            font-size: 18px;
             font-weight: bold;
-            color: #4cd964; /* Зеленый цвет денег */
-        }
-
-        .clicker-area {
-            margin-top: 30px;
-            margin-bottom: 30px;
             display: flex;
+            align-items: center;
             justify-content: center;
+            gap: 5px;
         }
 
-        #click-btn {
-            width: 180px;
-            height: 180px;
+        .coin-icon {
+            width: 20px;
+            height: 20px;
+            background: gold;
             border-radius: 50%;
-            background: radial-gradient(circle, #ffcc00, #ff9900);
-            border: 4px solid #fff;
-            box-shadow: 0 0 20px rgba(255, 200, 0, 0.5);
-            font-size: 20px;
-            font-weight: bold;
-            color: #333;
-            cursor: pointer;
-            transition: transform 0.15s;
-            outline: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: inline-block;
+            box-shadow: 0 0 5px gold;
         }
 
-        #click-btn:active {
+        /* Область клика */
+        .click-area {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            width: 100%;
+        }
+
+        .click-btn {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffd700, #ffaa00);
+            border: 8px solid #333;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .click-btn:active {
             transform: scale(0.95);
         }
 
-        .shop-title {
-            margin-top: 20px;
-            font-size: 22px;
-            font-weight: bold;
+        /* Энергия */
+        .energy-container {
             width: 90%;
-            padding-left: 10px;
-            border-left: 4px solid #ff9900;
-        }
-
-        .shop-container {
-            width: 100%;
-            padding: 15px;
-            box-sizing: border-box;
-            display: grid;
-            grid-template-columns: 1fr; /* Одна колонка, чтобы все было ровно */
-            gap: 15px;
-        }
-
-        .item-card {
-            background-color: #1c1c1e;
-            border-radius: 12px;
-            padding: 10px;
-            display: flex;
-            flex-direction: row; /* Картинка слева, текст справа */
-            align-items: center;
-            border: 1px solid #333;
-            height: 100px;
-            box-sizing: border-box;
-        }
-
-        .item-img {
-            font-size: 32px;
-            margin-right: 15px;
-        }
-
-        .item-info {
-            flex: 1;
+            padding: 10px 0;
             display: flex;
             flex-direction: column;
+            gap: 5px;
+        }
+
+        .energy-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 12px;
+            background-color: #333;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f3ba2f, #ffcc00);
+            width: 100%;
+            transition: width 0.2s;
+        }
+
+        /* Секция вкладок (Магазин / Бусты) */
+        .tabs {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            display: flex;
+            gap: 10px;
             justify-content: center;
         }
 
-        .item-name {
-            font-weight: 600;
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background-color: var(--card-bg);
+            border: none;
+            border-radius: 10px;
+            color: #888;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background-color: #333;
+            color: white;
+        }
+
+        /* Сетка магазина */
+        .shop-grid {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* Две колонки */
+            gap: 10px;
+            overflow-y: auto;
+            max-height: 40vh;
+            padding-bottom: 80px; /* Место под меню */
+        }
+
+        .shop-item {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 140px; /* Фиксированная высота */
+            box-sizing: border-box;
+            border: 1px solid #333;
+        }
+
+        .item-img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
             margin-bottom: 5px;
         }
 
+        .item-name {
+            font-size: 13px;
+            text-align: center;
+            margin: 0;
+            line-height: 1.2;
+            color: #ddd;
+        }
+
         .item-price {
-            color: #ffd700;
+            font-size: 14px;
+            color: var(--accent-color);
             font-weight: bold;
+            margin-top: 5px;
         }
 
         .buy-btn {
-            background: #007bff;
-            color: white;
+            width: 100%;
+            padding: 8px 0;
+            background-color: var(--btn-blue);
             border: none;
-            padding: 8px 16px;
             border-radius: 8px;
-            cursor: pointer;
-            margin-left: 15px;
-            white-space: nowrap;
-        }
-
-        .buy-btn:active {
-            transform: scale(0.98);
-        }
-
-        #toast {
-            visibility: hidden;
-            min-width: 250px;
-            background-color: #333;
-            color: #fff;
-            text-align: center;
-            border-radius: 8px;
-            padding: 16px;
-            position: fixed;
-            z-index: 100;
-            left: 50%;
-            bottom: 30px;
-            transform: translateX(-50%);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        #toast.show {
-            visibility: visible;
-            opacity: 1;
+            color: white;
         }
     </style>
 </head>
 <body>
-
+    <!-- DOM-элементы, которые требуются в JS (добавлены по коду) -->
     <div class="header">
-        <div class="balance-container">
-            <span>Баланс:</span>
-            <div class="balance" id="balance-display">0 ₽</div>
+        <div class="stat-box">
+            <div class="stat-label">Баланс</div>
+            <div class="stat-value"><span class="coin-icon"></span><span id="balance">0</span></div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Доход в час</div>
+            <div class="stat-value"><span id="profit-per-hour">0</span></div>
         </div>
     </div>
 
-    <div class="clicker-area">
-        <button id="click-btn">Клик</button>
+    <div class="click-area">
+        <button class="click-btn" id="clickBtn">CLICK</button>
     </div>
 
-    <div class="shop-title">Магазин</div>
-
-    <div class="shop-container" id="shop-list">
-        <!-- Карточки товаров будут здесь -->
+    <div class="energy-container">
+        <div class="energy-info">
+            <span>Энергия</span>
+            <span id="energy-val">1000 / 1000</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="energy-bar"></div>
+        </div>
     </div>
 
-    <div id="toast"></div>
+    <div class="tabs">
+        <button class="tab-btn active">Магазин</button>
+        <button class="tab-btn">Бусты</button>
+    </div>
+
+    <div class="shop-grid" id="shopGrid"></div>
+
+    <!-- Модальное окно награды -->
+    <div id="rewardModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index:100;">
+        <div style="background:#1c1c1e; padding:20px; border-radius:12px; text-align:center;">
+            <div id="rewardText"></div>
+            <button onclick="document.getElementById('rewardModal').style.display='none'" style="margin-top:10px; padding:8px 16px; background:#2486c9; color:white; border:none; border-radius:8px;">OK</button>
+        </div>
+    </div>
 
     <script>
-        // Инициализация Telegram Web App
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-
-        // Элементы DOM
-        const shopList = document.getElementById('shop-list');
-        const balanceDisplay = document.getElementById('balance-display');
-        const clickBtn = document.getElementById('click-btn');
-        const toast = document.getElementById('toast');
-
-        // Баланс (берем из localStorage или ставим дефолт)
-        let balance = parseInt(localStorage.getItem('myBalance')) || 100;
-
-        // Товары (заглушка, как в примере)
-        const products = [
-            { id: 1, name: 'Зелья маны', price: 10, icon: '🧪' },
-            { id: 2, name: 'Амулет силы', price: 25, icon: '🛡️' },
-            { id: 3, name: 'Свиток телепорта', price: 50, icon: '📜' }
+        // --- Начало массива items (восстановлено по обрывкам) ---
+        const items = [
+            {
+                id: 1,
+                name: "Карта",
+                cost: 100,
+                profit: 10,
+                img: "https://cdn-icons-png.flaticon.com/512/2642/2642058.png"
+            },
+            {
+                id: 2,
+                name: "Товар 2",
+                cost: 500,
+                profit: 50,
+                img: "https://cdn-icons-png.flaticon.com/512/2642/2642058.png"
+            },
+            {
+                id: 3,
+                name: "Товар 3",
+                cost: 1000,
+                profit: 100,
+                img: "https://cdn-icons-png.flaticon.com/512/2642/2642058.png"
+            },
+            {
+                id: 4,
+                name: "Товар 4",
+                cost: 2500,
+                profit: 300,
+                img: "https://cdn-icons-png.flaticon.com/512/2642/2642058.png"
+            },
+            {
+                id: 5,
+                name: "ASIC Майнер",
+                cost: 5000,
+                profit: 600,
+                img: "https://cdn-icons-png.flaticon.com/512/2642/2642058.png"
+            }
         ];
 
-        // Обработка клика
-        clickBtn.addEventListener('click', () => {
-            balance += 1; // +1 монета за клик
-            saveAndRender();
+        // --- Достижения (восстановлено) ---
+        const achievements = [
+            { clicks: 500, reward: 100, claimed: false },
+            { clicks: 1000, reward: 250, claimed: false },
+            { clicks: 5000, reward: 1000, claimed: false }
+        ];
 
-            // Вибрация при клике (работает на телефоне)
-            if (tg.HapticFeedback) {
-                tg.HapticFeedback.impactOccurred('light');
+        // Состояние игры
+        let state = {
+            balance: 0,
+            energy: 1000,
+            maxEnergy: 1000,
+            totalClicks: 0,
+            profitPerHour: 0,
+            inventory: {} // { itemId: count }
+        };
+
+        // Загрузка данных
+        const savedData = localStorage.getItem('hamsterState');
+        if (savedData) {
+            const parsed = JSON.parse(savedData);
+            state.balance = parsed.balance || 0;
+            state.energy = parsed.energy || 1000;
+            state.totalClicks = parsed.totalClicks || 0;
+            state.profitPerHour = parsed.profitPerHour || 0;
+            state.inventory = parsed.inventory || {};
+
+            // Восстанавливаем статус достижений
+            if(parsed.achievements) {
+                parsed.achievements.forEach((ach, i) => {
+                    if(achievements[i]) achievements[i].claimed = ach.claimed;
+                });
             }
+        }
 
-            // Анимация кнопки (масштабирование)
-            clickBtn.style.transform = "scale(0.95)";
-            setTimeout(() => clickBtn.style.transform = "scale(1)", 100);
-        });
+        // DOM элементы
+        const elBalance = document.getElementById('balance');
+        const elEnergyVal = document.getElementById('energy-val');
+        const elEnergyBar = document.getElementById('energy-bar');
+        const elProfit = document.getElementById('profit-per-hour');
+        const clickBtn = document.getElementById('clickBtn');
+        const shopGrid = document.getElementById('shopGrid');
+        const tg = window.Telegram.WebApp;
 
-        // Рендер товаров
+        // Инициализация Telegram
+        tg.expand();
+        tg.ready();
+
+        // Рендер магазина
         function renderShop() {
-            shopList.innerHTML = '';
+            shopGrid.innerHTML = '';
+            items.forEach(item => {
+                const owned = state.inventory[item.id] || 0;
+                const canBuy = state.balance >= item.cost;
 
-            products.forEach(product => {
-                const card = document.createElement('div');
-                card.className = 'item-card';
-
-                card.innerHTML = `
-                    <div class="item-img">\${product.icon}</div>
-                    <div class="item-info">
-                        <div class="item-name">\${product.name}</div>
-                        <div class="item-price">\${product.price} ₽</div>
+                const div = document.createElement('div');
+                div.className = 'shop-item';
+                div.innerHTML = `
+                    <img src="${item.img}" class="item-img" alt="${item.name}">
+                    <div style="width:100%">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-price">+$${item.profit}/ч</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px;">
+                            <span style="color:gold; font-weight:bold;">${item.cost}💰</span>
+                            <button class="buy-btn" onclick="buyItem(${item.id})" ${canBuy ? '' : 'disabled'}>
+                                Купить
+                            </button>
+                        </div>
+                        <div style="font-size:10px; color:#666; text-align:center;">У вас: ${owned}</div>
                     </div>
-                    <button class="buy-btn" onclick="buyItem(${product.id}, ${product.price})">Купить</button>
                 `;
-
-                shopList.appendChild(card);
+                shopGrid.appendChild(div);
             });
         }
 
-        // Функция покупки
-        window.buyItem = function(id, price) {
-            if (balance >= price) {
-                balance -= price;
-                saveAndRender();
-                showToast(`Вы купили предмет ID: \${id}!`);
-                if (tg.HapticFeedback) {
-                    tg.HapticFeedback.notificationOccurred('success');
-                }
+        // Покупка предмета
+        window.buyItem = function(id) {
+            const item = items.find(i => i.id === id);
+            if (state.balance >= item.cost) {
+                state.balance -= item.cost;
+                state.profitPerHour += item.profit;
+                state.inventory[id] = (state.inventory[id] || 0) + 1;
+                saveGame();
+                updateUI();
+                tg.HapticFeedback.notificationOccurred('success');
             } else {
-                showToast("Недостаточно денег!");
-                if (tg.HapticFeedback) {
-                    tg.HapticFeedback.notificationOccurred('error');
-                }
+                tg.HapticFeedback.notificationOccurred('error');
             }
         };
 
-        // Обновление интерфейса
-        function updateBalanceDisplay() {
-            if (balanceDisplay) {
-                balanceDisplay.innerText = `\${balance} ₽`;
-            }
+        // Клик по кнопке
+        clickBtn.addEventListener('click', (e) => {
+            if (state.energy <= 0) return;
+
+            // Вибрация
+            tg.HapticFeedback.impactOccurred('medium');
+
+            // Логика клика
+            const clickValue = 1; // Можно сделать больше с бустами
+            state.balance += clickValue;
+            state.energy -= 1;
+            state.totalClicks++;
+
+            // Проверка достижений
+            checkAchievements();
+
+            // Анимация цифр
+            showFloatingText(e.clientX, e.clientY, `+$${clickValue}`);
+
+            updateUI();
+            saveGame();
+        });
+
+        // Проверка достижений (500клик=100руб и т.д.)
+        function checkAchievements() {
+            let changed = false;
+            achievements.forEach(ach => {
+                if (!ach.claimed && state.totalClicks >= ach.clicks) {
+                    ach.claimed = true;
+                    state.balance += ach.reward;
+
+                    // Показать модальное окно
+                    document.getElementById('rewardText').innerText = `Накоплено ${ach.clicks} кликов! Вы получили ${ach.reward}💎`;
+                    document.getElementById('rewardModal').style.display = 'flex';
+
+                    tg.HapticFeedback.notificationOccurred('success');
+                    changed = true;
+                }
+            });
+            if(changed) saveGame();
         }
 
-        function saveAndRender() {
-            localStorage.setItem('myBalance', balance);
-            updateBalanceDisplay();
+        // Восстановление энергии
+        setInterval(() => {
+            if (state.energy < state.maxEnergy) {
+                state.energy += 3; // Восстанавливается 3 ед в секунду
+                if (state.energy > state.maxEnergy) state.energy = state.maxEnergy;
+                updateUI();
+            }
+        }, 1000);
+
+        // Визуальные эффекты
+        function showFloatingText(x, y, text) {
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.innerText = text;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        // Обновление интерфейса
+        function updateUI() {
+            elBalance.innerText = Math.floor(state.balance);
+            elProfit.innerText = state.profitPerHour;
+
+            // Энергия
+            elEnergyVal.innerText = `${Math.floor(state.energy)} / ${state.maxEnergy}`;
+            elEnergyBar.style.width = `${(state.energy / state.maxEnergy) * 100}%`;
+
+            // Рендер магазина (чтобы обновить кнопки buy)
             renderShop();
         }
 
-        // Уведомления
-        function showToast(message) {
-            toast.innerText = message;
-            toast.className = "show";
-
-            setTimeout(function() { toast.className = toast.className.replace("show", ""); }, 3000);
+        // Сохранение игры
+        function saveGame() {
+            const toSave = {
+                balance: state.balance,
+                energy: state.energy,
+                totalClicks: state.totalClicks,
+                profitPerHour: state.profitPerHour,
+                inventory: state.inventory,
+                achievements: achievements.map(a => ({ claimed: a.claimed }))
+            };
+            localStorage.setItem('hamsterState', JSON.stringify(toSave));
         }
 
-        // Инициализация
+        // Стартовый рендер
         renderShop();
-        updateBalanceDisplay();
-
-        // Настройка цветов под тему телеграма
-        tg.setHeaderColor('#1c1c1e');
-        tg.setBackgroundColor('#0e0e0e');
+        updateUI();
     </script>
 </body>
-</html>
+</html>initial-sca
